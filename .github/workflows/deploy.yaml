@@ -1,3 +1,4 @@
+
 name: Deploy Frontend to AWS S3
 
 on:
@@ -25,5 +26,4 @@ jobs:
           audience: sts.amazonaws.com
 
       - name: Sync Files to S3
-        run: |
-          aws s3 sync . s3://anthony-resume-008971644409-us-west-1-an
+        run: aws s3 sync . s3://anthony-resume-008971644409-us-west-1-an
