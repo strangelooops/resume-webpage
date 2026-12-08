@@ -1,3 +1,4 @@
+
 name: Deploy Frontend to AWS S3
 
 on:
@@ -15,15 +16,14 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configure AWS Credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: arn:aws:iam::008971644409:role/github-actions-resume-webpage-deploy
           aws-region: us-west-1
           audience: sts.amazonaws.com
 
       - name: Sync Files to S3
-        run: |
-          aws s3 sync . s3://anthony-resume-008971644409-us-west-1-an \
+        run: aws s3 sync . s3://anthony-resume-008971644409-us-west-1-an
