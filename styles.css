@@ -1,5 +1,100 @@
 /*Resume Styles*/
 
+/* Global Design Variables */
+
+:root {
+    --color-background: #ffffff;
+    --color-surface: #f9fafb;
+    --color-primary: #111827;
+    --color-secondary: #1f2937;
+    --color-text: #374151;
+    --color-muted: #6b7280;
+    --color-border: #d1d5db;
+    --color-accent: #fbbf24;
+
+    --font-primary: system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: monospace;
+
+    --max-width: 1200px;
+    --border-radius: 6px;
+}
+
+/* Shared Navigation */
+
+.site-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 18px 28px;
+    box-sizing: border-box;
+
+    background-color: var(--color-primary);
+    font-family: var(--font-primary);
+}
+
+.site-brand {
+    color: var(--color-background);
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-nav .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.site-nav .nav-links a {
+    color: #e5e7eb;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.site-nav .site-brand:visited {
+    color: var(--color-background);
+}
+
+.site-nav .nav-links a:visited {
+    color: #e5e7eb;
+}
+
+.site-nav .nav-links a:hover,
+.site-nav .nav-links a[aria-current="page"] {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+}
+
+.site-nav a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+/* Responsive Navigation */
+
+@media (max-width: 768px) {
+    .site-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 20px;
+    }
+
+    .site-nav .nav-links {
+        gap: 20px;
+    }
+}
+
 mark {
     background-color: #fbbf24;
     color: #0f172a;
