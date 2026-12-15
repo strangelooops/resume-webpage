@@ -1,4 +1,3 @@
-
 name: Deploy Frontend to AWS S3
 
 on:
@@ -17,6 +16,19 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Prepare Deployment Directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/deployment"
+
+          cp cloud_favicon.ico \
+             headshot.jpeg \
+             it-resume-webpage.html \
+             resume-webpage.html \
+             styles-resume-webpage.css \
+             "$RUNNER_TEMP/deployment/"
 
       - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v5
@@ -26,4 +38,6 @@ jobs:
           audience: sts.amazonaws.com
 
       - name: Sync Files to S3
-        run: aws s3 sync . s3://anthony-resume-008971644409-us-west-1-an
+        run: |
+          aws s3 sync "$RUNNER_TEMP/deployment/" \
+            s3://anthony-resume-008971644409-us-west-1-an
