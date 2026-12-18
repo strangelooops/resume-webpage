@@ -756,3 +756,129 @@ mark {
 }
 
 
+/* ========================================
+   PROJECTS PAGE
+   ======================================== */
+
+.projects-page {
+    margin: 0;
+    padding: 0 16px;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-primary);
+}
+
+.projects-main {
+    max-width: var(--max-width);
+    margin: 0 auto;
+}
+
+.projects-header {
+    padding: 56px 48px;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.projects-header h1 {
+    margin: 0 0 20px;
+    color: var(--color-primary);
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.projects-header p {
+    max-width: 800px;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+/* Project grid */
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 40px 24px;
+}
+
+/* Individual project cards */
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-accent);
+    border-radius: var(--border-radius);
+}
+
+.project-status {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.project-card h2 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 1.4rem;
+    line-height: 1.4;
+}
+
+.project-description {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.project-link {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.project-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 4px;
+}
+
+.project-pending {
+    margin: auto 0 0;
+    padding-top: 12px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* Projects responsive layout */
+
+@media (max-width: 768px) {
+    .projects-header {
+        padding: 32px 20px;
+    }
+
+    .projects-header p {
+        font-size: 1rem;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+        padding: 24px 12px;
+        gap: 20px;
+    }
+
+    .project-card {
+        padding: 24px;
+    }
+}
+
+
