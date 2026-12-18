@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An engineering case study documenting the development, deployment, and security of an AWS-hosted personal portfolio.">
+    <title>AWS Portfolio Case Study | Anthony Nicolaou</title>
+    <link rel="icon" href="../cloud_favicon.ico">
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="case-study-page">
+
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="site-brand" href="../index.html">Anthony Nicolaou</a>
+        <div class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="../resume.html">Resume</a>
+            <a href="../projects.html">Projects</a>
+        </div>
+    </nav>
+
+    <main class="case-study">
+
+        <header class="case-study-header">
+            <a class="back-link" href="../projects.html">
+                &larr; All Projects
+            </a>
+
+            <p class="case-study-label">Engineering Case Study / 001</p>
+
+            <h1>Cloud-Hosted Resume &amp; Portfolio</h1>
+
+            <p class="case-study-description">
+                An ongoing exploration of cloud architecture,
+                deployment automation, identity and access management,
+                and infrastructure security through the development
+                of a personal website hosted on AWS.
+            </p>
+
+            <div class="tech-tags">
+                <span>Amazon S3</span>
+                <span>CloudFront</span>
+                <span>AWS IAM</span>
+                <span>AWS STS</span>
+                <span>OIDC</span>
+                <span>Git</span>
+                <span>GitHub Actions</span>
+                <span>HTML5</span>
+                <span>CSS3</span>
+            </div>
+        </header>
+
+        <section class="case-study-section" id="project-origin">
+
+            <h2 class="section-heading">Project Origin and Motivation</h2>
+
+            <p>
+                This project started as a university assignment that required
+                me to create a series of web pages using HTML and CSS. The
+                assignment itself did not involve cloud computing, version
+                control, or automated deployment.
+            </p>
+
+            <p>
+                After completing the assignment, I decided to host the website
+                on AWS. I saw it as an opportunity to apply what I had been
+                learning about cloud computing while working within the
+                limitations of the AWS Free Tier.
+            </p>
+
+            <p>
+                My initial goal was simply to make my resume accessible online.
+                As I became more familiar with AWS, I started exploring how I
+                could automate deployments, better manage permissions, improve
+                security, and maintain the website through Git.
+            </p>
+
+            <p>
+                Much of the project has been driven by curiosity rather than
+                necessity. I have intentionally explored configurations that
+                go beyond what a website of this size requires because I wanted
+                to understand how the individual components work together.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="initial-architecture">
+
+            <h2 class="section-heading">Initial AWS Architecture</h2>
+
+            <p>
+                Since the website consisted of static HTML and CSS files,
+                I chose Amazon S3 rather than provisioning an EC2 instance.
+                There was no need for a dedicated web server or backend
+                processing, and S3 allowed me to host the website without
+                having to maintain an operating system.
+            </p>
+
+            <p>
+                I initially configured the bucket for static website hosting
+                and used a bucket policy to allow public read access to
+                the website files.
+            </p>
+
+            <p>
+                I also created separate IAM identities for administrative,
+                security, and budget management responsibilities within
+                my AWS account. I wanted to practice writing JSON policies,
+                managing permissions, and separating responsibilities
+                rather than relying on a single administrative identity.
+            </p>
+
+            <p>
+                Although this level of separation was not necessary for
+                such a small project, it gave me an opportunity to better
+                understand how AWS handles access to its resources and
+                how permissions can be restricted based on an identity's
+                responsibilities.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="deployment-pipeline">
+
+            <h2 class="section-heading">Automated Deployment Pipeline</h2>
+
+            <p>
+                Rather than manually uploading files to S3 every time I
+                made a change, I created a GitHub repository and cloned
+                it to my local development environment. This allowed me
+                to track changes, maintain previous versions of the
+                website, and eventually automate deployments.
+            </p>
+
+            <p>
+                I configured a GitHub Actions workflow using YAML to
+                automatically upload website files to S3 whenever changes
+                were pushed to the main branch.
+            </p>
+
+            <p>
+                For authentication, I implemented OpenID Connect (OIDC)
+                between GitHub and AWS. This allows GitHub Actions to
+                assume an IAM role through AWS Security Token Service
+                (STS) and obtain temporary credentials instead of
+                relying on stored AWS access keys.
+            </p>
+
+            <p>
+                Getting the pipeline to work was one of the more
+                challenging parts of the initial project. I encountered
+                issues with YAML syntax, environment variables, IAM
+                permissions, and the authentication process between
+                GitHub and AWS.
+            </p>
+
+            <p>
+                Troubleshooting these issues helped me develop a better
+                understanding of the relationship between authentication
+                and authorization, as well as how GitHub Actions executes
+                individual steps within a workflow.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="iam-authentication">
+
+            <h2 class="section-heading">IAM and Federated Authentication</h2>
+
+            <p>
+                To establish authentication between GitHub Actions and AWS,
+                I configured an OIDC identity provider and created an IAM
+                role that could be assumed by the deployment workflow.
+            </p>
+
+            <p>
+                The role's trust policy defines who is allowed to assume
+                the role. I configured conditions that validate the audience
+                and subject claims of the OIDC token, restricting access
+                based on the GitHub repository and branch.
+            </p>
+
+            <p>
+                The permissions policy serves a different purpose. Once
+                the role has been assumed, this policy determines which
+                AWS resources the workflow can access and which actions
+                it is authorized to perform.
+            </p>
+
+            <p>
+                Rather than attaching an AWS-managed policy that grants
+                full access to S3, I wrote a custom JSON policy that
+                separates bucket-level permissions from object-level
+                permissions and restricts access to specific resources.
+            </p>
+
+            <p>
+                My original configuration allowed two of my GitHub
+                repositories to assume the same deployment role.
+                Although the permissions were limited to two S3 buckets,
+                I later realized that either repository could potentially
+                modify objects in the other repository's bucket.
+            </p>
+
+            <p>
+                This helped me recognize that least privilege involves
+                more than restricting individual actions. It also requires
+                considering which identities need access to each resource
+                and the potential consequences if one of those identities
+                is compromised.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="version-control">
+
+            <h2 class="section-heading">Troubleshooting and Version Control</h2>
+
+            <p>
+                When I first started using Git, I made most of my changes
+                directly on the main branch. Since pushes to main triggered
+                an automated deployment, mistakes made during development
+                could immediately affect the live website.
+            </p>
+
+            <p>
+                I encountered several issues involving file naming,
+                stylesheet references, deployment configurations, and
+                differences between my local files and the content being
+                served by AWS.
+            </p>
+
+            <p>
+                On several occasions, I had to recover previous working
+                versions of the website before identifying and correcting
+                the underlying problem. These experiences made me more
+                comfortable navigating Git history and troubleshooting
+                across multiple components of the architecture.
+            </p>
+
+            <p>
+                I also learned the importance of isolating potential causes
+                rather than assuming that a problem originates from a
+                particular service. A website that displays incorrectly
+                could be the result of an HTML reference, a missing file,
+                a deployment issue, or cached content.
+            </p>
+
+            <p>
+                During the redesign of this website, I adopted a more
+                structured approach to development. I began using feature
+                branches, smaller commits, local testing, and pull requests
+                to better separate development from production.
+            </p>
+
+            <p>
+                This allows me to continue developing new features without
+                affecting the live website and makes it easier to identify
+                which changes introduced a particular issue.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="security-audit">
+
+            <h2 class="section-heading">Security Audit and Vulnerability Discovery</h2>
+
+            <p>
+                During the redesign of my website, I decided to review
+                the existing AWS infrastructure and deployment workflow
+                before introducing additional features. Although the
+                website and automated deployments were functioning,
+                I wanted to determine whether there were security
+                issues that I had previously overlooked.
+            </p>
+
+            <p>
+                While reviewing the GitHub Actions workflow, I discovered
+                that the S3 sync command was uploading the contents of
+                the repository without adequately restricting which
+                files could be deployed.
+            </p>
+
+            <p>
+                Further investigation confirmed that files from the
+                .git and .github directories had been uploaded to S3.
+                Because the bucket allowed public read access, this
+                created the potential for unauthorized access to repository
+                metadata, commit history, and workflow configuration files.
+            </p>
+
+            <p>
+                S3 versioning introduced an additional concern. Simply
+                deleting the exposed objects would not permanently remove
+                their previous versions from the bucket.
+            </p>
+
+            <p>
+                I also reviewed the IAM deployment role and identified
+                unnecessary permissions, a shared trust relationship
+                between two repositories, and access to resources that
+                were no longer required by the deployment workflow.
+            </p>
+
+            <p>
+                Another issue was that the S3 bucket remained publicly
+                accessible despite having a CloudFront distribution
+                configured. This allowed visitors to bypass CloudFront
+                and request objects directly from S3.
+            </p>
+
+            <p>
+                These findings prompted me to temporarily suspend
+                development of the portfolio redesign and prioritize
+                addressing the security issues in the production
+                environment.
+            </p>
+
+        </section>
+
+
+        <section class="case-study-section" id="security-remediation">
+
+            <h2 class="section-heading">Security Remediation</h2>
+
+            <h3>Deployment Workflow Hardening</h3>
+
+            <p>
+                To address the unintended file uploads, I created a
+                dedicated hotfix branch rather than making changes
+                directly to main.
+            </p>
+
+            <p>
+                I modified the GitHub Actions workflow to create a
+                temporary deployment directory containing only explicitly
+                approved website files. The S3 sync command now uploads
+                from this directory rather than the entire repository.
+            </p>
+
+            <p>
+                I also disabled credential persistence in the GitHub
+                checkout action as an additional security precaution.
+                Once the changes were reviewed, I merged the hotfix
+                into main through a pull request and verified that the
+                automated deployment completed successfully.
+            </p>
+
+            <h3>Object Removal and Cache Invalidation</h3>
+
+            <p>
+                Using the AWS CLI through CloudShell, I identified and
+                permanently removed 1,360 object versions and 181 delete
+                markers associated with the .git and .github directories.
+            </p>
+
+            <p>
+                Because CloudFront could potentially retain cached copies
+                of previously accessible files, I also performed a cache
+                invalidation and tested previously exposed paths to
+                verify that the files were no longer accessible.
+            </p>
+
+            <h3>Credential Exposure Assessment</h3>
+
+            <p>
+                I used Gitleaks to scan the repository's Git history
+                and current working directory for exposed credentials
+                and other detectable secrets.
+            </p>
+
+            <p>
+                The scans returned no findings across 45 commits and
+                the current working directory. While this provided
+                some reassurance, it did not conclusively establish
+                that no sensitive information had ever been exposed.
+            </p>
+
+            <h3>IAM Role Hardening</h3>
+
+            <p>
+                I modified the deployment role's trust policy to remove
+                authorization for an unrelated GitHub repository,
+                restricting the role to the main branch of my
+                portfolio repository.
+            </p>
+
+            <p>
+                I also removed unnecessary S3 permissions, including
+                GetObject and DeleteObject, from the role's permissions
+                policy and removed access to the unrelated S3 bucket.
+            </p>
+
+            <p>
+                After making these changes, I reran the deployment
+                workflow to verify that the reduced permissions were
+                sufficient for its intended purpose.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="origin-security">
+
+            <h2 class="section-heading">CloudFront and Origin Access Security</h2>
+
+            <p>
+                Although I had previously configured CloudFront for
+                content delivery over HTTPS, the S3 bucket still allowed
+                public read access. This meant that requests could bypass
+                CloudFront and retrieve website files directly from S3.
+            </p>
+
+            <p>
+                To address this, I reviewed the CloudFront origin
+                configuration and its use of Origin Access Control (OAC).
+                OAC allows CloudFront to authenticate requests to S3
+                using AWS Signature Version 4 (SigV4).
+            </p>
+
+            <p>
+                I configured the bucket policy to authorize requests
+                from the CloudFront service principal, with a condition
+                restricting access to my specific CloudFront distribution.
+            </p>
+
+            <h3>Authentication Testing</h3>
+
+            <p>
+                Because the bucket still permitted public read access,
+                a successful request through CloudFront alone would not
+                prove that OAC authentication was functioning correctly.
+                I wanted to test the authentication mechanism independently
+                without disrupting access to the live website.
+            </p>
+
+            <p>
+                Using the AWS CLI, I uploaded a temporary test object
+                and assigned it an object tag. I then temporarily modified
+                the public-read statement in the bucket policy to exclude
+                objects containing that tag.
+            </p>
+
+            <p>
+                Using curl, I made separate HTTP requests to the S3
+                REST endpoint and the CloudFront distribution.
+                The direct request to S3 returned a 403 Forbidden
+                response, while the request through CloudFront returned
+                a 200 OK response containing the expected file contents.
+            </p>
+
+            <p>
+                I also verified that the CloudFront response was a cache
+                miss, confirming that CloudFront had retrieved the object
+                from S3 rather than serving a previously cached copy.
+            </p>
+
+            <p>
+                After completing the test, I permanently removed the
+                test object, invalidated its cached copy, restored the
+                bucket policy, and verified that the production website
+                remained accessible.
+            </p>
+
+            <h3>Maintaining Availability</h3>
+
+            <p>
+                I chose to postpone completely restricting public access
+                to S3 because the original website URL had already been
+                distributed through my resume and professional profiles.
+            </p>
+
+            <p>
+                I have since transitioned my published links to the
+                CloudFront URL. Once the portfolio migration is complete,
+                I intend to remove the public-read policy and enable
+                S3 Block Public Access.
+            </p>
+
+        </section>
+
+        <section class="case-study-section" id="current-architecture">
+
+            <h2 class="section-heading">Current Architecture and Future Improvements</h2>
+
+            <p>
+                The website currently uses Amazon S3 for storage,
+                CloudFront for content delivery over HTTPS, and
+                GitHub Actions for automated deployments.
+                Authentication between GitHub and AWS is handled
+                through OIDC and temporary AWS credentials.
+            </p>
+
+            <p>
+                The deployment workflow now restricts which files
+                are uploaded, and the IAM deployment role has been
+                modified to reduce unnecessary permissions and
+                isolate access to the resources associated with
+                this project.
+            </p>
+
+            <p>
+                Development is performed locally using Git, with
+                feature branches allowing me to introduce and test
+                changes without immediately affecting the production
+                environment.
+            </p>
+
+            <h3>Planned Improvements</h3>
+
+            <ul>
+                <li>Restrict direct public access to the S3 bucket.</li>
+                <li>Implement automated validation of pull requests.</li>
+                <li>Further restrict deployment permissions at the object level.</li>
+                <li>Automate CloudFront cache invalidation following deployments.</li>
+                <li>Explore infrastructure provisioning through Terraform.</li>
+                <li>Improve logging, monitoring, and security visibility.</li>
+                <li>Explore hosting the website within a virtualized home lab.</li>
+            </ul>
+
+            <h3>Lessons Learned</h3>
+
+            <p>
+                One of the most important things I have learned
+                throughout this project is that getting a system
+                to work is only part of the engineering process.
+                Security, maintainability, reliability, and the
+                ability to recover from mistakes are equally
+                important considerations.
+            </p>
+
+            <p>
+                As my understanding of cloud computing, networking,
+                and security continues to develop, I intend to
+                revisit this architecture and evaluate decisions
+                I made with my previous level of knowledge.
+            </p>
+
+            <p>
+                I see this project as both a professional portfolio
+                and an environment in which I can experiment,
+                challenge my understanding, and apply what I learn
+                to a functioning system.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-name">Anthony Nicolaou</p>
+
+            <div class="footer-links">
+                <a href="https://www.linkedin.com/in/2600-anthony-nicolaou"
+                   target="_blank" rel="noopener noreferrer">LinkedIn</a>
+
+                <a href="https://www.credly.com/users/anthony-nicolaou"
+                   target="_blank" rel="noopener noreferrer">Credly</a>
+            </div>
+
+            <p class="footer-copyright">
+                &copy; 2026 Anthony Nicolaou. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
