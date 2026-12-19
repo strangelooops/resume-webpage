@@ -21,14 +21,21 @@ jobs:
 
       - name: Prepare Deployment Directory
         run: |
-          mkdir -p "$RUNNER_TEMP/deployment"
+          mkdir -p "$RUNNER_TEMP/deployment/projects"
 
           cp cloud_favicon.ico \
              headshot.jpeg \
              it-resume-webpage.html \
              resume-webpage.html \
              styles-resume-webpage.css \
+             index.html \
+             resume.html \
+             projects.html \
+             styles.css \
              "$RUNNER_TEMP/deployment/"
+
+          cp projects/aws-portfolio.html \
+             "$RUNNER_TEMP/deployment/projects/"
 
       - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v5
